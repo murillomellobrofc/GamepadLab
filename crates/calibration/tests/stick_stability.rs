@@ -215,6 +215,19 @@ fn a_one_sample_glitch_at_the_edge_does_not_decide_the_grade() {
 }
 
 #[test]
+fn the_end_of_the_push_is_not_part_of_the_edge_hold() {
+    // 100 ms ramping up from 50 %, then a steady hold.
+    let edge = line(650, 8000, |i| {
+        let r = if i < 12 { 0.5 + i as f32 * 0.04 } else { 0.98 };
+        (r, 0.0)
+    });
+    let e = analyze_edge(&edge).unwrap();
+    assert_eq!(e.samples, 650 - 11);
+    assert!(e.radius_p2p < 0.05, "{}", e.radius_p2p);
+    assert!(e.mean_radius > 0.97);
+}
+
+#[test]
 fn non_finite_readings_are_ignored() {
     let mut rest = line(100, 8000, |_| (0.0, 0.0));
     rest[10].x = f32::NAN;

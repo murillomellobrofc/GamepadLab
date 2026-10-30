@@ -77,6 +77,9 @@ pub const EDGE_JITTER_WARN: f32 = 0.02;
 pub const EDGE_JITTER_BAD: f32 = 0.05;
 /// The edge hold only counts if the average radius reached this.
 pub const EDGE_MIN: f32 = 0.85;
+/// Readings before the stick first comes this close to its typical radius
+/// at the edge (the end of the push) are left out of the hold.
+pub const EDGE_SETTLE: f32 = 0.05;
 
 /// The three captures of one stick (any of them may be empty if skipped).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -345,7 +348,11 @@ pub fn analyze_sweep(samples: &[Sample]) -> Option<SweepStability> {
 }
 
 pub fn analyze_edge(samples: &[Sample]) -> Option<EdgeStability> {
-    let s = finite(samples);
+    let mut s = finite(samples);
+    let typical = median(&s.iter().map(radius).collect::<Vec<_>>());
+    if let Some(start) = s.iter().position(|p| radius(p) >= typical - EDGE_SETTLE) {
+        s.drain(..start);
+    }
     if s.len() < 10 {
         return None;
     }
