@@ -10,7 +10,16 @@ import ui from '@/styles/ui.module.css';
 import { ReportDialog } from '../report/ReportDialog';
 import css from './HistoryView.module.css';
 
-const KINDS: SessionKind[] = ['buttons', 'calibration', 'latency', 'ghosting', 'test', 'vibration'];
+const KINDS: SessionKind[] = [
+  'buttons',
+  'buttonHealth',
+  'stickStability',
+  'calibration',
+  'latency',
+  'ghosting',
+  'test',
+  'vibration',
+];
 
 export function HistoryView() {
   const t = useT();

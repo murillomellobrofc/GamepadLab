@@ -10,6 +10,7 @@ import type {
   HistorySession,
   Profile,
   RumbleRequest,
+  StabilityReport,
   StickCalibration,
 } from '../types';
 import { applyStick, applyTrigger } from '@/lib/calibration';
@@ -18,6 +19,7 @@ import reportLeft from './fixtures/report-left.json';
 import reportRight from './fixtures/report-right.json';
 import triggers from './fixtures/triggers.json';
 import buttonHealth from './fixtures/button-health.json';
+import stickStability from './fixtures/stick-stability.json';
 import { MockFirmware } from './mockFirmware';
 import { MockProfiles } from './mockProfiles';
 import type { MockBackend } from './mockTransport';
@@ -86,6 +88,8 @@ const firmware = new MockFirmware();
 const DEMO_KEY = 'demo:dualsense';
 let active: CalibrationProfile | null = null;
 let pending: { kind: string; target: string } | null = null;
+/** Sticks with at least one stability capture since the last capture_clear. */
+const stabilityCaptured = new Set<string>();
 
 /**
  * Commands added by later phases (calibration, profiles, haptics, history).
@@ -193,13 +197,31 @@ export const mockExtras = {
           target: pending.target,
           samples: cap.samples,
           durationMs: (cap.samples[cap.samples.length - 1]?.t ?? 0) / 1000,
+          precision: { kind: 'report', intervalUs: 4000 },
         };
+        if (pending.kind.startsWith('stability')) stabilityCaptured.add(pending.target);
         pending = null;
         return result;
+      },
+      capture_discard: () => {
+        b.capture = null;
+        pending = null;
       },
       capture_clear: () => {
         b.capture = null;
         pending = null;
+        stabilityCaptured.clear();
+      },
+      // Stick stability: the report the Rust analysis produced for the demo
+      // captures (fixtures/stick-stability.json).
+      analyze_stability: (a): StabilityReport => {
+        const side = String(a.stick);
+        if (!stabilityCaptured.has(side))
+          throw { code: 'invalidInput', message: 'no stability captures for this stick yet' };
+        const fx = (
+          side === 'left' ? stickStability.left : stickStability.right
+        ) as StabilityReport;
+        return a.calibration ? fx : { ...fx, after: null };
       },
       analyze_stick: (a) => {
         const fx = a.stick === 'left' ? reportLeft : reportRight;

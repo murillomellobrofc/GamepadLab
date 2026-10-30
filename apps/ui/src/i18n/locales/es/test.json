@@ -23,6 +23,7 @@
     "overview": "Resumen",
     "guided": "Prueba de botones",
     "health": "Salud de los botones",
+    "stability": "Estabilidad",
     "vibration": "Vibración",
     "ghosting": "Ghosting"
   },
@@ -129,6 +130,129 @@
     "restart": "Probar de nuevo",
     "checkHealth": "Comprobar la salud de estos botones",
     "checkHealthHint": "Mide chatter, pulsaciones perdidas, botón trabado y rebote al soltar en los botones que fallaron o se omitieron."
+  },
+  "stability": {
+    "title": "Estabilidad de los sticks",
+    "intro": "Detecta temblor en el valor del stick, común en módulos nuevos de repuesto (Hall effect y TMR): ruido en reposo, ida y vuelta en un movimiento lento y variación al sostenerlo en el borde. Son tres pasos cortos por stick, sin prisa: cada uno te espera. No se graba nada en el control.",
+    "notPolling": "No es el jitter de polling (pestaña Latencia, que mide el tiempo entre reportes): aquí es cuánto tiembla el valor del eje.",
+    "precisionHid": "Lectura directa (HID): la app ve cada reporte del control, así que el temblor aparece tal como es.",
+    "precisionSystem": "Lectura por el sistema ({backend}): la app solo ve los cambios de estado a la tasa de polling del sistema, así que los temblores rápidos pueden desaparecer o parecer menores. Compara solo con mediciones hechas por el mismo backend. Si puedes, conecta un DualSense o DualShock 4 por cable USB, que se lee directo (HID).",
+    "demoNote": "En el modo demo el control simulado hace los movimientos solo, y su stick izquierdo tiembla a propósito.",
+    "steps": {
+      "rest": "Reposo",
+      "sweep": "Movimiento lento",
+      "edge": "En el borde"
+    },
+    "stepHint": {
+      "rest": "suelta el stick durante 10 segundos.",
+      "sweep": "empújalo despacio, en línea recta, hasta el borde y vuelve.",
+      "edge": "sostenlo en el borde durante 5 segundos."
+    },
+    "which": "Stick",
+    "both": "Los dos",
+    "navPaused": "La navegación de la app con el control queda en pausa durante la prueba. Usa el teclado o el ratón (Esc cancela).",
+    "start": "Empezar",
+    "stickOf": "Stick {i} de {total}",
+    "stepOf": "Paso {i} de {total}",
+    "prompt": {
+      "rest": "Suelta el {stick}",
+      "sweep": "Empuja el {stick} despacio hasta el borde y vuelve",
+      "edge": "Empuja el {stick} hasta el borde y sostenlo"
+    },
+    "hint": {
+      "rest": "No lo toques. Los 10 segundos solo empiezan a contar cuando esté quieto.",
+      "sweep": "En línea recta, en cualquier dirección, tardando unos 2 segundos en ir y otros 2 en volver. No hace falta que sea exacto. Termina solo cuando vuelve al centro.",
+      "edge": "En cualquier dirección, hasta el límite. Los 5 segundos empiezan cuando llega al borde."
+    },
+    "rest": {
+      "settling": "Esperando a que el stick se quede quieto…",
+      "measuring": "Midiendo durante {s} segundos.",
+      "left": "Midiendo… faltan {s} s",
+      "moved": "El stick se movió: empiezo de nuevo cuando se quede quieto.",
+      "now": "Medir ahora",
+      "progress": "Tiempo en reposo"
+    },
+    "sweep": {
+      "waiting": "Puedes empezar: empuja despacio.",
+      "going": "Yendo… sigue hasta el borde.",
+      "atEdge": "Llegó al borde. Ahora vuelve despacio al centro.",
+      "short": "No llegó al borde. Otra vez: empuja hasta el límite.",
+      "fast": "Fue demasiado rápido para medir. Otra vez, más despacio.",
+      "done": "Terminé",
+      "position": "Posición del stick",
+      "positionText": "Ahora {pos}% · máximo {peak}%"
+    },
+    "edge": {
+      "reaching": "Empuja hasta el borde (al menos {pct}%).",
+      "holding": "Sostén durante {s} segundos.",
+      "left": "Sosteniendo… faltan {s} s",
+      "lost": "Salió del borde antes del final. Empuja de nuevo y sostén.",
+      "release": "Ya puedes soltar.",
+      "progress": "Tiempo en el borde",
+      "position": "Radio ahora: {pos}%"
+    },
+    "skip": "Saltar este paso",
+    "cancel": "Cancelar prueba",
+    "analyzing": "Analizando…",
+    "resultTitle": "Resultado de la estabilidad",
+    "nothing": "No se midió ningún stick.",
+    "stickSkipped": "{stick}: se saltaron todos los pasos.",
+    "grades": {
+      "stable": "Estable",
+      "warning": "Atención",
+      "unstable": "Inestable"
+    },
+    "reasons": {
+      "restNoise": "En reposo el valor varía {value} del recorrido (pico a pico).",
+      "restFlicker": "En reposo el valor salta más de un paso {value} veces por segundo.",
+      "restSpikes": "{value} pico(s) aislado(s) en reposo.",
+      "sweepReversals": "{value} ida(s) y vuelta(s) rápida(s) en el movimiento lento: el valor retrocede cuando solo debería subir (o solo bajar).",
+      "sweepJumps": "{value} salto(s) en el movimiento lento: el valor salta de golpe en vez de avanzar.",
+      "edgeJitter": "Sosteniéndolo en el borde, el valor varía {value}."
+    },
+    "noIssues": "Ningún temblor por encima de los límites.",
+    "notes": {
+      "restMissing": "Reposo no medido.",
+      "sweepMissing": "Movimiento lento no medido.",
+      "sweepShort": "El movimiento lento no llegó al borde (85%): no se pudo evaluar.",
+      "sweepTooFast": "El movimiento fue demasiado rápido para evaluar saltos.",
+      "edgeMissing": "Borde no medido.",
+      "edgeNotReached": "En el borde el stick quedó por debajo del 85%: no se pudo evaluar."
+    },
+    "afterGrade": "Con la calibración activa: {grade}.",
+    "calibratedHint": "\"Con la calibración\" son las mismas lecturas pasando por la calibración activa (zona muerta y borde): lo que ve un juego a través de GamepadLab. No se grabó nada en el control.",
+    "metricsTitle": "Medidas",
+    "columns": {
+      "metric": "Medida",
+      "raw": "Crudo",
+      "calibrated": "Con la calibración",
+      "previous": "Anterior ({date})"
+    },
+    "metrics": {
+      "restP2p": "Reposo: pico a pico",
+      "restStd": "Reposo: desviación estándar",
+      "restChanges": "Reposo: cambios por segundo",
+      "restFlicker": "Reposo: saltos de más de un paso por segundo",
+      "restSpikes": "Reposo: picos aislados",
+      "sweepReversals": "Lento: idas y vueltas (la mayor)",
+      "sweepJumps": "Lento: saltos (el mayor paso)",
+      "sweepPeak": "Lento: alcance",
+      "edgeJitter": "Borde: temblor",
+      "edgeRange": "Borde: variación total (con la mano)",
+      "edgeMean": "Borde: radio medio"
+    },
+    "chart": {
+      "label": "{step}: {series} durante {secs} s, de {lo} a {hi}",
+      "radius": "radio",
+      "skipped": "Paso saltado."
+    },
+    "precisionReport": "Precisión de esta medición: un reporte cada {ms} ms (HID).",
+    "precisionEvent": "Precisión de esta medición: solo cambios de estado vistos por el sistema. Los temblores rápidos pueden no haber aparecido; compara solo con mediciones del mismo backend.",
+    "previousSame": "Comparado con la medición guardada el {date} (mismo backend).",
+    "previousOther": "La última medición guardada ({date}) se hizo con otro backend ({then}; ahora {now}). Los números no se comparan, así que queda fuera de la tabla.",
+    "previousGrade": "Antes: {then} → ahora: {now}",
+    "save": "Guardar en el historial",
+    "restart": "Probar de nuevo"
   },
   "vibration": {
     "title": "Prueba de vibración",

@@ -187,3 +187,46 @@
 .health .advice em {
   color: #3d4250;
 }
+
+/* The stability pieces shared with the app read theme variables: pin them to paper. */
+.stability {
+  --ok: #0a8a60;
+  --warn: #a96400;
+  --bad: #c41f3d;
+  --text: #13171c;
+  --text-muted: #555d68;
+  --text-faint: #858b94;
+  --line: #d9d5cb;
+  --line-strong: #a9a498;
+  display: grid;
+  gap: 10px;
+}
+.stability .note {
+  color: #5c6370;
+  margin: 0;
+}
+.stick {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid #ece9e1;
+  padding-top: 8px;
+}
+.stick h3 {
+  font-size: 14px;
+}
+.stick small {
+  font-weight: 400;
+  color: #555d68;
+}
+.stick[data-grade='stable'] .gradeCell {
+  color: #0a8a60;
+  font-weight: 700;
+}
+.stick[data-grade='warning'] .gradeCell {
+  color: #a66300;
+  font-weight: 700;
+}
+.stick[data-grade='unstable'] .gradeCell {
+  color: #c41f3d;
+  font-weight: 700;
+}

@@ -9,11 +9,12 @@ import { ControllerDiagram } from './ControllerDiagram';
 import { GhostingTest } from './GhostingTest';
 import { GuidedButtonTest } from './GuidedButtonTest';
 import { StickScope } from './StickScope';
+import { StickStabilityTest } from './StickStabilityTest';
 import { TriggerBar } from './TriggerBar';
 import css from './TestView.module.css';
 import { VibrationPanel } from './VibrationPanel';
 
-type Sub = 'overview' | 'guided' | 'health' | 'vibration' | 'ghosting';
+type Sub = 'overview' | 'guided' | 'health' | 'stability' | 'vibration' | 'ghosting';
 
 export function LiveOverview({ c }: { c: ControllerInfo }) {
   const t = useT();
@@ -69,6 +70,7 @@ export function TestView({ c }: { c: ControllerInfo }) {
             { value: 'overview', label: t('test.tabs.overview') },
             { value: 'guided', label: t('test.tabs.guided') },
             { value: 'health', label: t('test.tabs.health') },
+            { value: 'stability', label: t('test.tabs.stability') },
             { value: 'vibration', label: t('test.tabs.vibration') },
             { value: 'ghosting', label: t('test.tabs.ghosting') },
           ]}
@@ -85,6 +87,7 @@ export function TestView({ c }: { c: ControllerInfo }) {
         />
       )}
       {sub === 'health' && <ButtonHealthTest key={suspects.join()} c={c} initial={suspects} />}
+      {sub === 'stability' && <StickStabilityTest c={c} />}
       {sub === 'vibration' && <VibrationPanel c={c} />}
       {sub === 'ghosting' && <GhostingTest c={c} />}
     </>

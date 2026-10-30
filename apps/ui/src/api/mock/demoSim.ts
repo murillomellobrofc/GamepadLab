@@ -36,6 +36,9 @@ interface StickModel {
   bulge: number;
   base: number;
   dent: [number, number, number] | null;
+  /** Stick stability: fall back during a slow sweep, shake held at the edge. */
+  wobble: number;
+  edgeShake: number;
 }
 const LEFT_MODEL: StickModel = {
   drift: [0.034, -0.021],
@@ -43,6 +46,8 @@ const LEFT_MODEL: StickModel = {
   bulge: 0.04,
   base: 0.965,
   dent: [200, 22, 0.8],
+  wobble: 0.035,
+  edgeShake: 0.03,
 };
 const RIGHT_MODEL: StickModel = {
   drift: [0.004, 0.006],
@@ -50,7 +55,24 @@ const RIGHT_MODEL: StickModel = {
   bulge: 0.05,
   base: 1,
   dent: null,
+  wobble: 0,
+  edgeShake: 0,
 };
+
+/* Stick stability, mirroring crates/input/src/demo.rs. */
+const SWEEP = { lead: 0.6, out: 1.6, hold: 0.4, back: 1.6 };
+const WOBBLE_EVERY = 0.3;
+const WOBBLE_FOR = 0.012;
+const EDGE = { lead: 0.5, push: 0.4 };
+
+/** Fraction of the way to the edge `secs` into a sweep, and whether still going out. */
+export function sweepTravel(secs: number): [number, boolean] {
+  const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, u)));
+  const t = secs - SWEEP.lead;
+  if (t < SWEEP.out) return [ease(t / SWEEP.out), true];
+  if (t < SWEEP.out + SWEEP.hold) return [1, false];
+  return [1 - ease((t - SWEEP.out - SWEEP.hold) / SWEEP.back), false];
+}
 
 function reach(m: StickModel, a: number): number {
   let r = m.base + m.bulge * (1 - Math.cos(4 * a)) * 0.5;
@@ -207,6 +229,31 @@ export class DemoSim {
         if (sc === 'directionsLeft') left = v;
         else right = v;
       }
+    } else if (sc === 'sweepLeft' || sc === 'sweepRight') {
+      const m = sc === 'sweepLeft' ? LEFT : RIGHT;
+      const [k, outward] = sweepTravel(secs);
+      const moving = k > 0.05 && k < 0.95;
+      const wobble = moving && secs % WOBBLE_EVERY < WOBBLE_FOR ? m.wobble * (outward ? -1 : 1) : 0;
+      const a = Math.PI / 2;
+      const r = Math.max(0, reach(m, a) * k + wobble);
+      const v: [number, number] = [
+        m.drift[0] * (1 - k) + r * Math.cos(a),
+        m.drift[1] * (1 - k) + r * Math.sin(a),
+      ];
+      if (sc === 'sweepLeft') left = v;
+      else right = v;
+    } else if (sc === 'edgeLeft' || sc === 'edgeRight') {
+      const m = sc === 'edgeLeft' ? LEFT : RIGHT;
+      const k = Math.max(0, Math.min(1, (secs - EDGE.lead) / EDGE.push));
+      const a = Math.PI / 4 + 0.06 * Math.sin(secs * TAU * 0.4);
+      const press = 0.995 - 0.004 * Math.sin(secs * TAU * 0.7);
+      const r = k * (reach(m, a) * press + m.edgeShake * (rand() * 2 - 1));
+      const v: [number, number] = [
+        m.drift[0] * (1 - k) + r * Math.cos(a),
+        m.drift[1] * (1 - k) + r * Math.sin(a),
+      ];
+      if (sc === 'edgeLeft') left = v;
+      else right = v;
     } else if (sc === 'triggerFull') {
       const k = Math.min(1, secs / 0.6);
       lt = 0.018 + (0.962 - 0.018) * k;

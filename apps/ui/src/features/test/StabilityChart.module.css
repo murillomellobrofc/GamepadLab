@@ -1,0 +1,44 @@
+.chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+.trace {
+  margin: 0;
+  min-width: 0;
+}
+.trace figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.trace svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.legend {
+  display: flex;
+  gap: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.axis {
+  font-size: 9px;
+  font-family: var(--font-mono);
+}
+.empty {
+  font-size: var(--fs-sm);
+  color: var(--text-faint);
+  padding: var(--sp-3) 0;
+}

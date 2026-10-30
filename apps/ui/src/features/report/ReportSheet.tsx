@@ -5,6 +5,7 @@ import type {
   HealthReport,
   HistorySession,
   StickReport,
+  StickSide,
   TriggerAnalysis,
 } from '@/api/types';
 import { formatDateTime, useT, type TKey } from '@/i18n';
@@ -12,6 +13,9 @@ import { buttonName } from '@/lib/buttonNames';
 import { PAPER } from './paper';
 import { CoverageChart } from '../calibration/CoverageChart';
 import { compareRows } from '../calibration/report';
+import { StabilityChart } from '../test/StabilityChart';
+import { ReasonList } from '../test/StickStabilityTest';
+import { metricRows, type StabilityPayload } from '../test/stickStability';
 import css from './ReportSheet.module.css';
 
 type Payload = Record<string, unknown>;
@@ -94,6 +98,70 @@ function Health({ p }: { p: Payload }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function Stability({ p }: { p: Payload }) {
+  const t = useT();
+  const s = p as unknown as Partial<StabilityPayload>;
+  if (!s.sticks || !s.precision) return null;
+  const precision =
+    s.precision.kind === 'report'
+      ? t('test.stability.precisionReport', {
+          ms: Math.max(1, Math.round(s.precision.intervalUs / 1000)),
+        })
+      : t('test.stability.precisionEvent');
+  return (
+    <div className={css.stability}>
+      <p className={css.note}>
+        {precision} · {s.backend}
+      </p>
+      {(['left', 'right'] as StickSide[]).map((side) => {
+        const r = s.sticks?.[side];
+        if (!r) return null;
+        const { before, after } = r.report;
+        const rows = metricRows(after ? [before, after] : [before]);
+        return (
+          <div key={side} className={css.stick} data-grade={before.grade}>
+            <h3>
+              {t(side === 'left' ? 'test.leftStick' : 'test.rightStick')} ·{' '}
+              <span className={css.gradeCell}>{t(`test.stability.grades.${before.grade}`)}</span>
+              {after && after.grade !== before.grade && (
+                <small>
+                  {' '}
+                  (
+                  {t('test.stability.afterGrade', {
+                    grade: t(`test.stability.grades.${after.grade}`),
+                  })}
+                  )
+                </small>
+              )}
+            </h3>
+            <ReasonList m={before} />
+            <StabilityChart data={r.chart} palette={PAPER} />
+            <table className={css.table}>
+              <thead>
+                <tr>
+                  <th>{t('test.stability.columns.metric')}</th>
+                  <th>{t('test.stability.columns.raw')}</th>
+                  {after && <th>{t('test.stability.columns.calibrated')}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.key}>
+                    <td>{t(`test.stability.metrics.${row.key}` as TKey)}</td>
+                    {row.values.map((v, i) => (
+                      <td key={i}>{v}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -300,6 +368,7 @@ export const ReportSheet = forwardRef<
             <p className={css.summary}>{s.summary}</p>
             {s.kind === 'buttons' && <Buttons p={p} />}
             {s.kind === 'buttonHealth' && <Health p={p} />}
+            {s.kind === 'stickStability' && <Stability p={p} />}
             {s.kind === 'calibration' && <Calibration p={p} />}
             {s.kind === 'latency' && <Latency p={p} />}
             {s.kind === 'ghosting' && <Ghosting p={p} />}

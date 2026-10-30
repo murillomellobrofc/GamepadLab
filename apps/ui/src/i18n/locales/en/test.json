@@ -23,6 +23,7 @@
     "overview": "Overview",
     "guided": "Button test",
     "health": "Button health",
+    "stability": "Stability",
     "vibration": "Rumble",
     "ghosting": "Ghosting"
   },
@@ -129,6 +130,129 @@
     "restart": "Test again",
     "checkHealth": "Check the health of these buttons",
     "checkHealthHint": "Measures chatter, missed presses, sticking and release bounce on the buttons that failed or were skipped."
+  },
+  "stability": {
+    "title": "Stick stability",
+    "intro": "Finds shaking in a stick's value, common on new replacement modules (Hall effect and TMR): noise at rest, back-and-forth in a slow movement and variation held at the edge. Three short steps per stick, no rush: each one waits for you. Nothing is written to the controller.",
+    "notPolling": "This is not polling jitter (the Latency tab, which times the reports): here it is how much the axis value shakes.",
+    "precisionHid": "Direct reading (HID): the app sees every report from the controller, so shaking shows as it is.",
+    "precisionSystem": "Read through the system ({backend}): the app only sees state changes at the system's polling rate, so fast shaking can vanish or look smaller. Only compare with measurements made through the same backend. If you can, plug a DualSense or DualShock 4 in by USB cable, which is read directly (HID).",
+    "demoNote": "In demo mode the simulated controller moves on its own, and its left stick shakes on purpose.",
+    "steps": {
+      "rest": "Rest",
+      "sweep": "Slow movement",
+      "edge": "At the edge"
+    },
+    "stepHint": {
+      "rest": "let go of the stick for 10 seconds.",
+      "sweep": "push it slowly, in a straight line, to the edge and back.",
+      "edge": "hold it at the edge for 5 seconds."
+    },
+    "which": "Stick",
+    "both": "Both",
+    "navPaused": "Controller navigation of the app is paused during the test. Use the keyboard or mouse (Esc cancels).",
+    "start": "Start",
+    "stickOf": "Stick {i} of {total}",
+    "stepOf": "Step {i} of {total}",
+    "prompt": {
+      "rest": "Let go of the {stick}",
+      "sweep": "Push the {stick} slowly to the edge and back",
+      "edge": "Push the {stick} to the edge and hold it"
+    },
+    "hint": {
+      "rest": "Don't touch it. The 10 seconds only start once it is still.",
+      "sweep": "In a straight line, any direction, taking about 2 seconds out and 2 back. It doesn't have to be exact. It ends on its own once the stick is back in the centre.",
+      "edge": "Any direction, all the way. The 5 seconds start when it reaches the edge."
+    },
+    "rest": {
+      "settling": "Waiting for the stick to settle…",
+      "measuring": "Measuring for {s} seconds.",
+      "left": "Measuring… {s} s left",
+      "moved": "The stick moved: starting again once it settles.",
+      "now": "Measure now",
+      "progress": "Time at rest"
+    },
+    "sweep": {
+      "waiting": "Go ahead: push slowly.",
+      "going": "Going… keep on to the edge.",
+      "atEdge": "At the edge. Now come back slowly to the centre.",
+      "short": "It didn't reach the edge. Once more: push all the way.",
+      "fast": "That was too fast to measure. Once more, slower.",
+      "done": "Done",
+      "position": "Stick position",
+      "positionText": "Now {pos}% · furthest {peak}%"
+    },
+    "edge": {
+      "reaching": "Push to the edge (at least {pct}%).",
+      "holding": "Hold for {s} seconds.",
+      "left": "Holding… {s} s left",
+      "lost": "It left the edge before the end. Push again and hold.",
+      "release": "You can let go.",
+      "progress": "Time at the edge",
+      "position": "Radius now: {pos}%"
+    },
+    "skip": "Skip this step",
+    "cancel": "Cancel test",
+    "analyzing": "Analysing…",
+    "resultTitle": "Stick stability result",
+    "nothing": "No stick was measured.",
+    "stickSkipped": "{stick}: every step was skipped.",
+    "grades": {
+      "stable": "Stable",
+      "warning": "Attention",
+      "unstable": "Unstable"
+    },
+    "reasons": {
+      "restNoise": "At rest the value spreads over {value} of the travel (peak to peak).",
+      "restFlicker": "At rest the value jumps more than one step {value} times per second.",
+      "restSpikes": "{value} isolated spike(s) at rest.",
+      "sweepReversals": "{value} fast back-and-forth movement(s) in the slow sweep: the value falls back when it should only rise (or only fall).",
+      "sweepJumps": "{value} jump(s) in the slow sweep: the value leaps instead of moving.",
+      "edgeJitter": "Held at the edge, the value varies by {value}."
+    },
+    "noIssues": "No shaking above the limits.",
+    "notes": {
+      "restMissing": "Rest not measured.",
+      "sweepMissing": "Slow movement not measured.",
+      "sweepShort": "The slow movement didn't reach the edge (85%): it couldn't be judged.",
+      "sweepTooFast": "The movement was too fast to judge jumps.",
+      "edgeMissing": "Edge not measured.",
+      "edgeNotReached": "At the edge the stick stayed under 85%: it couldn't be judged."
+    },
+    "afterGrade": "With the active calibration: {grade}.",
+    "calibratedHint": "\"With calibration\" is the same readings through the active calibration (deadzone and edge): what a game sees through GamepadLab. Nothing was written to the controller.",
+    "metricsTitle": "Measurements",
+    "columns": {
+      "metric": "Measurement",
+      "raw": "Raw",
+      "calibrated": "With calibration",
+      "previous": "Previous ({date})"
+    },
+    "metrics": {
+      "restP2p": "Rest: peak to peak",
+      "restStd": "Rest: standard deviation",
+      "restChanges": "Rest: changes per second",
+      "restFlicker": "Rest: jumps over one step per second",
+      "restSpikes": "Rest: isolated spikes",
+      "sweepReversals": "Slow: back-and-forth (largest)",
+      "sweepJumps": "Slow: jumps (largest step)",
+      "sweepPeak": "Slow: reach",
+      "edgeJitter": "Edge: shaking",
+      "edgeRange": "Edge: total variation (hand included)",
+      "edgeMean": "Edge: average radius"
+    },
+    "chart": {
+      "label": "{step}: {series} over {secs} s, from {lo} to {hi}",
+      "radius": "radius",
+      "skipped": "Step skipped."
+    },
+    "precisionReport": "Precision of this measurement: one report every {ms} ms (HID).",
+    "precisionEvent": "Precision of this measurement: only state changes seen by the system. Fast shaking may not have shown up; only compare with measurements from the same backend.",
+    "previousSame": "Compared with the measurement saved on {date} (same backend).",
+    "previousOther": "The last saved measurement ({date}) was made through another backend ({then}; now {now}). The numbers don't compare, so it is left out of the table.",
+    "previousGrade": "Before: {then} → now: {now}",
+    "save": "Save to history",
+    "restart": "Test again"
   },
   "vibration": {
     "title": "Rumble test",

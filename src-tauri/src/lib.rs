@@ -113,6 +113,7 @@ pub fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             cmd_health::button_health_cancel,
             cmd_calibration::capture_stop,
             cmd_calibration::capture_clear,
+            cmd_calibration::capture_discard,
             cmd_calibration::analyze_stick,
             cmd_calibration::analyze_trigger_cmd,
             cmd_calibration::analyze_stability,

@@ -23,6 +23,7 @@
     "overview": "Visão geral",
     "guided": "Teste de botões",
     "health": "Saúde dos botões",
+    "stability": "Estabilidade",
     "vibration": "Vibração",
     "ghosting": "Ghosting"
   },
@@ -129,6 +130,129 @@
     "restart": "Testar de novo",
     "checkHealth": "Verificar a saúde destes botões",
     "checkHealthHint": "Mede chatter, apertos perdidos, botão preso e quique ao soltar dos botões que falharam ou foram pulados."
+  },
+  "stability": {
+    "title": "Estabilidade dos analógicos",
+    "intro": "Detecta tremida no valor do analógico, comum em módulo novo de reposição (Hall effect e TMR): ruído parado, vai-e-volta num movimento lento e variação segurando na borda. São três passos curtos por analógico, sem pressa: cada um espera você. Nada é gravado no controle.",
+    "notPolling": "Não é o jitter de polling (aba Latência, que mede o tempo entre relatórios): aqui é o quanto o valor do eixo treme.",
+    "precisionHid": "Leitura direta (HID): o app vê cada relatório do controle, então a tremida aparece como ela é.",
+    "precisionSystem": "Leitura pelo sistema ({backend}): o app só vê as mudanças de estado na taxa de polling do sistema, então tremidas rápidas podem sumir ou parecer menores. Compare só com medições feitas pelo mesmo backend. Se puder, ligue um DualSense ou DualShock 4 pelo cabo USB, que é lido direto (HID).",
+    "demoNote": "No modo demo o controle simulado faz os movimentos sozinho, e o analógico esquerdo dele treme de propósito.",
+    "steps": {
+      "rest": "Repouso",
+      "sweep": "Movimento lento",
+      "edge": "Na borda"
+    },
+    "stepHint": {
+      "rest": "solte o analógico por 10 segundos.",
+      "sweep": "empurre devagar, em linha reta, até a borda e volte.",
+      "edge": "segure na borda por 5 segundos."
+    },
+    "which": "Analógico",
+    "both": "Os dois",
+    "navPaused": "A navegação do app pelo controle fica pausada durante o teste. Use o teclado ou o mouse (Esc cancela).",
+    "start": "Começar",
+    "stickOf": "Analógico {i} de {total}",
+    "stepOf": "Passo {i} de {total}",
+    "prompt": {
+      "rest": "Solte o {stick}",
+      "sweep": "Empurre o {stick} devagar até a borda e volte",
+      "edge": "Empurre o {stick} até a borda e segure"
+    },
+    "hint": {
+      "rest": "Não encoste nele. Os 10 segundos só começam a contar quando ele estiver parado.",
+      "sweep": "Em linha reta, em qualquer direção, levando uns 2 segundos para ir e outros 2 para voltar. Não precisa ser exato. Termina sozinho quando ele volta ao centro.",
+      "edge": "Em qualquer direção, até o limite. Os 5 segundos começam quando ele chega na borda."
+    },
+    "rest": {
+      "settling": "Esperando o analógico parar…",
+      "measuring": "Medindo por {s} segundos.",
+      "left": "Medindo… faltam {s} s",
+      "moved": "O analógico se mexeu: começo de novo quando ele parar.",
+      "now": "Medir agora",
+      "progress": "Tempo em repouso"
+    },
+    "sweep": {
+      "waiting": "Pode começar: empurre devagar.",
+      "going": "Indo… continue até a borda.",
+      "atEdge": "Chegou na borda. Agora volte devagar ao centro.",
+      "short": "Não chegou na borda. Vamos de novo: empurre até o limite.",
+      "fast": "Foi rápido demais para medir. Vamos de novo, mais devagar.",
+      "done": "Terminei",
+      "position": "Posição do analógico",
+      "positionText": "Agora {pos}% · máximo {peak}%"
+    },
+    "edge": {
+      "reaching": "Empurre até a borda (pelo menos {pct}%).",
+      "holding": "Segure por {s} segundos.",
+      "left": "Segurando… faltam {s} s",
+      "lost": "Saiu da borda antes do fim. Empurre de novo e segure.",
+      "release": "Pode soltar.",
+      "progress": "Tempo na borda",
+      "position": "Raio agora: {pos}%"
+    },
+    "skip": "Pular este passo",
+    "cancel": "Cancelar teste",
+    "analyzing": "Analisando…",
+    "resultTitle": "Resultado da estabilidade",
+    "nothing": "Nenhum analógico foi medido.",
+    "stickSkipped": "{stick}: todos os passos foram pulados.",
+    "grades": {
+      "stable": "Estável",
+      "warning": "Atenção",
+      "unstable": "Instável"
+    },
+    "reasons": {
+      "restNoise": "Em repouso o valor varia {value} do curso (pico a pico).",
+      "restFlicker": "Em repouso o valor pula mais de um passo {value} vezes por segundo.",
+      "restSpikes": "{value} pico(s) isolado(s) em repouso.",
+      "sweepReversals": "{value} vai-e-volta rápido(s) no movimento lento: o valor recua quando deveria só subir (ou só descer).",
+      "sweepJumps": "{value} salto(s) no movimento lento: o valor pula de uma vez em vez de andar.",
+      "edgeJitter": "Segurando na borda, o valor varia {value}."
+    },
+    "noIssues": "Nenhuma tremida acima dos limites.",
+    "notes": {
+      "restMissing": "Repouso não medido.",
+      "sweepMissing": "Movimento lento não medido.",
+      "sweepShort": "O movimento lento não chegou na borda (85%): não deu para avaliar.",
+      "sweepTooFast": "O movimento foi rápido demais para avaliar saltos.",
+      "edgeMissing": "Borda não medida.",
+      "edgeNotReached": "Na borda o analógico ficou abaixo de 85%: não deu para avaliar."
+    },
+    "afterGrade": "Com a calibração ativa: {grade}.",
+    "calibratedHint": "\"Com a calibração\" são as mesmas leituras passando pela calibração ativa (zona morta e borda): é o que o jogo vê pelo GamepadLab. Nada foi gravado no controle.",
+    "metricsTitle": "Medidas",
+    "columns": {
+      "metric": "Medida",
+      "raw": "Cru",
+      "calibrated": "Com a calibração",
+      "previous": "Anterior ({date})"
+    },
+    "metrics": {
+      "restP2p": "Repouso: pico a pico",
+      "restStd": "Repouso: desvio padrão",
+      "restChanges": "Repouso: mudanças por segundo",
+      "restFlicker": "Repouso: saltos de mais de um passo por segundo",
+      "restSpikes": "Repouso: picos isolados",
+      "sweepReversals": "Lento: vai-e-volta (o maior)",
+      "sweepJumps": "Lento: saltos (o maior passo)",
+      "sweepPeak": "Lento: alcance",
+      "edgeJitter": "Borda: tremida",
+      "edgeRange": "Borda: variação total (com a mão)",
+      "edgeMean": "Borda: raio médio"
+    },
+    "chart": {
+      "label": "{step}: {series} ao longo de {secs} s, de {lo} a {hi}",
+      "radius": "raio",
+      "skipped": "Passo pulado."
+    },
+    "precisionReport": "Precisão desta medição: um relatório a cada {ms} ms (HID).",
+    "precisionEvent": "Precisão desta medição: só mudanças de estado vistas pelo sistema. Tremidas rápidas podem não ter aparecido; compare só com medições do mesmo backend.",
+    "previousSame": "Comparado com a medição salva em {date} (mesmo backend).",
+    "previousOther": "A última medição salva ({date}) foi feita por outro backend ({then}; agora {now}). Os números não se comparam, então ela fica fora da tabela.",
+    "previousGrade": "Antes: {then} → agora: {now}",
+    "save": "Salvar no histórico",
+    "restart": "Testar de novo"
   },
   "vibration": {
     "title": "Teste de vibração",

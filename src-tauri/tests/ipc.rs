@@ -308,6 +308,13 @@ fn full_flow_over_ipc() {
     assert_eq!(stab["precision"]["kind"], "report");
     assert_eq!(stab["before"]["grade"], "unstable", "{stab:#}");
     assert!(stab["after"].is_null());
+    // A discarded capture (a skipped step) is not kept for the analysis.
+    ipc.ok(
+        "capture_start",
+        json!({ "id": id, "kind": "stabilityRest", "target": "right" }),
+    );
+    std::thread::sleep(Duration::from_millis(200));
+    ipc.ok("capture_discard", json!({}));
     let err = ipc
         .call(
             "analyze_stability",

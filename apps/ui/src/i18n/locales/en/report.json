@@ -19,5 +19,5 @@
   "latency": "Latency",
   "ghosting": "Ghosting",
   "noTelemetry": "Generated locally by GamepadLab. No data was sent to the internet.",
-  "contents": "The report includes circularity, drift and latency charts, the button checklist and button health of the chosen sessions."
+  "contents": "The report includes circularity, drift and latency charts, the button checklist, button health and stick stability of the chosen sessions."
 }

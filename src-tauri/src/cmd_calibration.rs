@@ -114,6 +114,17 @@ pub fn capture_stop(state: St) -> CmdResult<CaptureResult> {
     })
 }
 
+/// Stops the running capture without keeping it, and forgets any earlier
+/// capture of the same kind and side (a step skipped or started over).
+#[tauri::command]
+pub fn capture_discard(state: St) {
+    if let Some(key) = state.pending_capture.lock().unwrap().take() {
+        state.captures.lock().unwrap().remove(&key);
+        state.capture_precision.lock().unwrap().remove(&key);
+    }
+    let _ = state.input.capture_stop();
+}
+
 #[tauri::command]
 pub fn capture_clear(state: St) {
     state.captures.lock().unwrap().clear();

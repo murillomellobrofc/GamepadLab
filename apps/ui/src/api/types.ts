@@ -345,7 +345,15 @@ export interface QualityScore {
   issues: string[];
 }
 
-export type CaptureKind = 'rest' | 'rotation' | 'directions' | 'triggerRest' | 'triggerFull';
+export type CaptureKind =
+  | 'rest'
+  | 'rotation'
+  | 'directions'
+  | 'triggerRest'
+  | 'triggerFull'
+  | 'stabilityRest'
+  | 'stabilitySweep'
+  | 'stabilityEdge';
 export type StickSide = 'left' | 'right';
 export type TriggerSide = 'left' | 'right';
 
@@ -360,6 +368,8 @@ export interface CaptureResult {
   target: StickSide;
   samples: CaptureSample[];
   durationMs: number;
+  /** How finely the capture saw the input (HID reports or gilrs changes). */
+  precision: HealthPrecision;
 }
 
 /* ------------------------------------------------------------------- profiles */
@@ -411,6 +421,7 @@ export type SessionKind =
   | 'test'
   | 'buttons'
   | 'buttonHealth'
+  | 'stickStability'
   | 'calibration'
   | 'latency'
   | 'ghosting'
@@ -460,6 +471,10 @@ export type DemoScenario =
   | 'triggerRest'
   | 'triggerFull'
   | 'buttons'
+  | 'sweepLeft'
+  | 'sweepRight'
+  | 'edgeLeft'
+  | 'edgeRight'
   | 'manual'
   | { pressButton: number }
   | { chord: number[] }
@@ -533,6 +548,72 @@ export interface HealthProgress {
   precision: HealthPrecision;
   elapsedMs: number;
   buttons: LiveButton[];
+}
+
+/* ------------------------------------------------------------ stick stability */
+
+/** Mirrors crates/calibration/src/stick_stability.rs. */
+export type StabilityGrade = 'stable' | 'warning' | 'unstable';
+export type StabilityReasonCode =
+  'restNoise' | 'restFlicker' | 'restSpikes' | 'sweepReversals' | 'sweepJumps' | 'edgeJitter';
+export type StabilityNote =
+  'restMissing' | 'sweepMissing' | 'sweepShort' | 'sweepTooFast' | 'edgeMissing' | 'edgeNotReached';
+
+export interface AxisNoise {
+  std: number;
+  p2p: number;
+  changesPerSec: number;
+  flickerPerSec: number;
+}
+
+export interface RestStability {
+  samples: number;
+  durationMs: number;
+  x: AxisNoise;
+  y: AxisNoise;
+  spikes: number;
+}
+
+export interface SweepStability {
+  samples: number;
+  durationMs: number;
+  peakRadius: number;
+  outboundMs: number;
+  reversals: number;
+  largestReversal: number;
+  jumps: number;
+  largestStep: number;
+}
+
+export interface EdgeStability {
+  samples: number;
+  durationMs: number;
+  meanRadius: number;
+  radiusP2p: number;
+  jitterP2p: number;
+  jitterRms: number;
+  changesPerSec: number;
+}
+
+export interface StabilityReason {
+  code: StabilityReasonCode;
+  grade: StabilityGrade;
+  value: number;
+}
+
+export interface StabilityMetrics {
+  rest: RestStability | null;
+  sweep: SweepStability | null;
+  edge: EdgeStability | null;
+  grade: StabilityGrade;
+  reasons: StabilityReason[];
+  notes: StabilityNote[];
+}
+
+export interface StabilityReport {
+  precision: HealthPrecision;
+  before: StabilityMetrics;
+  after: StabilityMetrics | null;
 }
 
 /* ------------------------------------------------------------------- firmware */
