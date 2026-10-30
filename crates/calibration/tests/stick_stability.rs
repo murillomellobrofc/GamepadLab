@@ -236,3 +236,20 @@ fn reports_serialize_in_camel_case_for_the_ui() {
     assert_eq!(v["before"]["notes"][0], "restMissing");
     assert!(v["after"].is_object());
 }
+
+#[test]
+fn one_step_toggling_at_rest_is_reported_but_not_graded() {
+    // An 8-bit axis whose rest point falls between two codes.
+    let step = 1.0 / 127.5;
+    let rest = line(1250, 8000, |i| {
+        (0.0039 + if i % 2 == 0 { 0.0 } else { step }, 0.0)
+    });
+    let m = analyze(&StabilityInput {
+        rest,
+        ..StabilityInput::default()
+    });
+    let r = m.rest.unwrap();
+    assert!(r.x.changes_per_sec > 100.0, "{}", r.x.changes_per_sec);
+    assert_eq!(r.x.flicker_per_sec, 0.0);
+    assert!(m.reasons.is_empty(), "{:?}", m.reasons);
+}

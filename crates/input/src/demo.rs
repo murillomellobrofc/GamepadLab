@@ -5,7 +5,9 @@
 //! something to show. Scenarios let the calibration wizard and the guided
 //! button test drive it like a person would. In the button-health scenarios
 //! its R1 is going bad (loose cap, worn switch): some taps never arrive, some
-//! chatter or bounce, and it lets go on its own while held.
+//! chatter or bounce, and it lets go on its own while held. In the stick
+//! stability scenarios its left stick behaves like a worn module: it wobbles
+//! back for a moment during a slow sweep and shakes held against the edge.
 
 use crate::backend::{BackendEvent, Clock, GamepadBackend, InputError, OutputCommand};
 use crate::firmware::{
@@ -32,6 +34,19 @@ const HEALTH_BOUNCE: [u32; 2] = [4, 13];
 const HEALTH_HOLD: (f32, f32) = (0.3, 2.6);
 /// Moments (s) the faulty button lets go on its own while held.
 const HEALTH_DROPOUTS: [(f32, f32); 2] = [(1.4, 1.412), (2.2, 2.208)];
+
+/// Stick stability sweep: lead-in at rest, out to the edge, a short hold,
+/// back to the centre (seconds).
+const SWEEP_LEAD: f32 = 0.6;
+const SWEEP_OUT: f32 = 1.6;
+const SWEEP_HOLD: f32 = 0.4;
+const SWEEP_BACK: f32 = 1.6;
+/// A wobbling stick falls back for this long every `WOBBLE_EVERY` seconds.
+const WOBBLE_EVERY: f32 = 0.3;
+const WOBBLE_FOR: f32 = 0.012;
+/// Edge hold: lead-in at rest, then the push to the edge (seconds).
+const EDGE_LEAD: f32 = 0.5;
+const EDGE_PUSH: f32 = 0.4;
 
 /// Whether `button` is down `secs` into a health tap round.
 fn health_tap_down(button: usize, presses: u32, secs: f32) -> bool {
@@ -98,6 +113,12 @@ pub enum DemoScenario {
     },
     /// Button-health hold step: one button held for 2.3 s.
     HealthHold(usize),
+    /// Stick stability: a slow straight sweep centre → edge → centre.
+    SweepLeft,
+    SweepRight,
+    /// Stick stability: the stick pushed to the edge and held there.
+    EdgeLeft,
+    EdgeRight,
     Manual,
 }
 
@@ -148,6 +169,10 @@ struct StickModel {
     /// Weak sector: (centre angle in degrees, half-width, reach there).
     dent: Option<(f32, f32, f32)>,
     spike_every_us: Option<u64>,
+    /// Slow sweep: how far it falls back for a moment (0 = never).
+    wobble: f32,
+    /// Held at the edge: random variation of the radius, ±.
+    edge_shake: f32,
 }
 
 impl StickModel {
@@ -175,6 +200,8 @@ const LEFT: StickModel = StickModel {
     base_reach: 0.965,
     dent: Some((200.0, 22.0, 0.80)),
     spike_every_us: Some(2_700_000),
+    wobble: 0.035,
+    edge_shake: 0.03,
 };
 
 const RIGHT: StickModel = StickModel {
@@ -184,6 +211,8 @@ const RIGHT: StickModel = StickModel {
     base_reach: 1.0,
     dent: None,
     spike_every_us: None,
+    wobble: 0.0,
+    edge_shake: 0.0,
 };
 
 /// Simulated DualSense firmware calibration (temporary until saved).
@@ -389,6 +418,37 @@ impl DemoBackend {
                 if health_hold_down(button, secs) {
                     press(&mut pressed, &mut lt, &mut rt, button);
                 }
+            }
+            DemoScenario::SweepLeft | DemoScenario::SweepRight => {
+                let (model, base) = if self.scenario == DemoScenario::SweepLeft {
+                    (lm, &mut left)
+                } else {
+                    (rm, &mut right)
+                };
+                let (k, outward) = sweep_travel(secs);
+                let moving = k > 0.05 && k < 0.95;
+                let wobble = if moving && secs % WOBBLE_EVERY < WOBBLE_FOR {
+                    model.wobble * if outward { -1.0 } else { 1.0 }
+                } else {
+                    0.0
+                };
+                let a = PI / 2.0;
+                *base = model.drift.scale(1.0 - k)
+                    + Vec2::from_polar((model.reach(a) * k + wobble).max(0.0), a);
+            }
+            DemoScenario::EdgeLeft | DemoScenario::EdgeRight => {
+                let (model, base) = if self.scenario == DemoScenario::EdgeLeft {
+                    (lm, &mut left)
+                } else {
+                    (rm, &mut right)
+                };
+                let k = ((secs - EDGE_LEAD) / EDGE_PUSH).clamp(0.0, 1.0);
+                // The hand drifts a little along the edge and presses unevenly.
+                let a = PI / 4.0 + 0.06 * (secs * TAU * 0.4).sin();
+                let press = 0.995 - 0.004 * (secs * TAU * 0.7).sin();
+                let shake = model.edge_shake * (self.rng.uniform() * 2.0 - 1.0);
+                *base = model.drift.scale(1.0 - k)
+                    + Vec2::from_polar(k * (model.reach(a) * press + shake), a);
             }
             DemoScenario::Chord(list) => {
                 if (0.3..1.8).contains(&secs) {
@@ -623,6 +683,20 @@ impl DemoBackend {
 }
 
 /// Two slow turns each way, then two fast turns each way (16 s loop).
+/// Fraction of the way to the edge `secs` into a stability sweep, and
+/// whether it is still on the way out.
+fn sweep_travel(secs: f32) -> (f32, bool) {
+    let ease = |u: f32| 0.5 - 0.5 * (PI * u.clamp(0.0, 1.0)).cos();
+    let t = secs - SWEEP_LEAD;
+    if t < SWEEP_OUT {
+        (ease(t / SWEEP_OUT), true)
+    } else if t < SWEEP_OUT + SWEEP_HOLD {
+        (1.0, false)
+    } else {
+        (1.0 - ease((t - SWEEP_OUT - SWEEP_HOLD) / SWEEP_BACK), false)
+    }
+}
+
 fn rotation_angle(secs: f32) -> f32 {
     let s = secs % 16.0;
     let slow = 0.4 * TAU;

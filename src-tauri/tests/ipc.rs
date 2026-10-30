@@ -289,6 +289,34 @@ fn full_flow_over_ipc() {
         .unwrap_err();
     assert_eq!(err["code"], "invalidInput");
 
+    // Stick stability: the demo left stick wobbles and shakes at the edge.
+    let rest = capture(&ipc, &id, "stabilityRest", "left", json!("idle"), 600);
+    assert_eq!(rest["precision"]["kind"], "report");
+    capture(
+        &ipc,
+        &id,
+        "stabilitySweep",
+        "left",
+        json!("sweepLeft"),
+        4_400,
+    );
+    capture(&ipc, &id, "stabilityEdge", "left", json!("edgeLeft"), 2_000);
+    let stab = ipc.ok(
+        "analyze_stability",
+        json!({ "stick": "left", "calibration": null }),
+    );
+    assert_eq!(stab["precision"]["kind"], "report");
+    assert_eq!(stab["before"]["grade"], "unstable", "{stab:#}");
+    assert!(stab["after"].is_null());
+    let err = ipc
+        .call(
+            "analyze_stability",
+            json!({ "stick": "right", "calibration": null }),
+        )
+        .unwrap_err();
+    assert_eq!(err["code"], "invalidInput");
+    ipc.ok("demo_scenario", json!({ "scenario": "idle" }));
+
     // History and files.
     let sid = ipc.ok(
         "history_add",

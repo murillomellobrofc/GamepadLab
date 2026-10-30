@@ -74,6 +74,7 @@ pub fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
                 data_dir,
                 calibrations: Default::default(),
                 captures: Default::default(),
+                capture_precision: Default::default(),
                 pending_capture: Default::default(),
                 history,
             });
@@ -114,6 +115,7 @@ pub fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             cmd_calibration::capture_clear,
             cmd_calibration::analyze_stick,
             cmd_calibration::analyze_trigger_cmd,
+            cmd_calibration::analyze_stability,
             cmd_calibration::set_active_calibration,
             cmd_calibration::profiles_load,
             cmd_calibration::profiles_create,

@@ -231,3 +231,78 @@ fn demo_button_health_flags_only_the_failing_r1() {
         );
     }
 }
+
+/// The three stability captures of one demo stick, sampled every report.
+fn stability_input(left: bool) -> stick_stability::StabilityInput {
+    let mut demo = DemoBackend::new();
+    let pick = move |s: &gamepadlab_input::DeviceState| {
+        let v = if left { s.left_stick } else { s.right_stick };
+        (v.x, v.y)
+    };
+    let (sweep, edge) = if left {
+        (DemoScenario::SweepLeft, DemoScenario::EdgeLeft)
+    } else {
+        (DemoScenario::SweepRight, DemoScenario::EdgeRight)
+    };
+    stick_stability::StabilityInput {
+        rest: capture(&mut demo, DemoScenario::Idle, 10.0, pick),
+        sweep: capture(&mut demo, sweep, 5.0, pick),
+        // The UI starts the edge timer once the stick is there.
+        edge: capture(&mut demo, edge, 6.0, pick)
+            .into_iter()
+            .skip_while(|s| s.t < 1_000_000)
+            .collect(),
+    }
+}
+
+fn stability_report(left: bool) -> stick_stability::StabilityReport {
+    let precision = button_health::Precision::Report {
+        interval_us: STEP_US as u32,
+    };
+    let input = stability_input(left);
+    let cal = StickCalibration {
+        inner_deadzone: 0.1,
+        outer_deadzone: 0.06,
+        ..StickCalibration::default()
+    };
+    stick_stability::analyze_with(&input, precision, Some(&cal))
+}
+
+#[test]
+fn demo_left_stick_is_unstable_and_the_right_one_stable() {
+    use stick_stability::{StabilityGrade, StabilityReasonCode as Code};
+    let left = stability_report(true);
+    let codes: Vec<Code> = left.before.reasons.iter().map(|r| r.code).collect();
+    assert_eq!(left.before.grade, StabilityGrade::Unstable, "{codes:?}");
+    for want in [Code::SweepReversals, Code::EdgeJitter, Code::RestSpikes] {
+        assert!(
+            codes.contains(&want),
+            "left should show {want:?}: {codes:?}"
+        );
+    }
+    assert!(left.before.notes.is_empty(), "{:?}", left.before.notes);
+    // The deadzones hide the rest noise and the edge shake, not the wobble.
+    let after = left.after.as_ref().unwrap();
+    let after_codes: Vec<Code> = after.reasons.iter().map(|r| r.code).collect();
+    assert!(!after_codes.contains(&Code::RestNoise), "{after_codes:?}");
+    assert!(
+        after_codes.contains(&Code::SweepReversals),
+        "{after_codes:?}"
+    );
+
+    let right = stability_report(false);
+    assert_eq!(
+        right.before.grade,
+        StabilityGrade::Stable,
+        "{:#?}",
+        right.before
+    );
+    assert!(right.before.notes.is_empty(), "{:?}", right.before.notes);
+
+    if std::env::var("GAMEPADLAB_WRITE_GOLDEN").is_ok() {
+        write(
+            "stick-stability.json",
+            &serde_json::json!({ "left": left, "right": right }),
+        );
+    }
+}

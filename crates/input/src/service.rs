@@ -1,7 +1,7 @@
 //! The input service: one dedicated thread that polls every backend,
 //! normalises states, tracks min/max, measures polling rate and records
-//! calibration captures and button-health sessions at full rate. The UI side
-//! only reads snapshots.
+//! calibration captures and button-health sessions at full rate, noting how
+//! finely each recording saw the input. The UI side only reads snapshots.
 
 use crate::backend::{BackendEvent, Clock, GamepadBackend, InputError, OutputCommand};
 use crate::demo::{DemoBackend, DemoScenario, ManualInput, DEMO_ID};
@@ -9,7 +9,8 @@ use crate::firmware::{FirmwareOp, FirmwareReply};
 use crate::model::*;
 use crate::registry::{Change, Registry};
 use crate::stats::{PollMeter, PollStats};
-use gamepadlab_calibration::button_health::{live_status, ButtonEvent, LiveButton, Precision};
+use gamepadlab_calibration::button_health::{live_status, ButtonEvent, LiveButton};
+use gamepadlab_calibration::precision::Precision;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -19,8 +20,8 @@ use std::time::Duration;
 
 const MAX_CAPTURE_SAMPLES: usize = 200_000;
 const MAX_HEALTH_EVENTS: usize = 200_000;
-/// Report intervals kept to estimate the report rate of a health session.
-const HEALTH_INTERVALS: usize = 512;
+/// Report intervals kept to estimate the report rate of a recording.
+const PRECISION_INTERVALS: usize = 512;
 const MAX_RECENT_ERRORS: usize = 50;
 
 #[derive(Debug, Clone)]
@@ -68,6 +69,7 @@ pub struct Capture {
     pub target: CaptureTarget,
     pub samples: Vec<CaptureSample>,
     pub duration_ms: f32,
+    pub precision: Precision,
 }
 
 /// Button edges recorded for a button-health session (`t_us` from its start).
@@ -397,16 +399,71 @@ impl Tracker {
     }
 }
 
+/// How finely a recording sees the input: event-based as soon as one state
+/// came from an event-based source (gilrs), else the median report interval.
+struct PrecisionTracker {
+    report_based: bool,
+    last_us: Option<u64>,
+    intervals: VecDeque<u64>,
+}
+
+impl PrecisionTracker {
+    fn new() -> Self {
+        Self {
+            report_based: true,
+            last_us: None,
+            intervals: VecDeque::with_capacity(PRECISION_INTERVALS),
+        }
+    }
+
+    fn record(&mut self, st: &DeviceState) {
+        self.report_based &= st.report_based;
+        if let Some(last) = self.last_us.replace(st.timestamp_us) {
+            if self.intervals.len() == PRECISION_INTERVALS {
+                self.intervals.pop_front();
+            }
+            self.intervals
+                .push_back(st.timestamp_us.saturating_sub(last));
+        }
+    }
+
+    fn precision(&self) -> Precision {
+        if !self.report_based {
+            return Precision::Event;
+        }
+        let mut v: Vec<u64> = self.intervals.iter().copied().filter(|&d| d > 0).collect();
+        v.sort_unstable();
+        let interval_us = v
+            .get(v.len() / 2)
+            .copied()
+            .unwrap_or(0)
+            .min(u32::MAX as u64) as u32;
+        Precision::Report { interval_us }
+    }
+}
+
 struct CaptureState {
     id: ControllerId,
     target: CaptureTarget,
     started_us: Option<u64>,
     samples: Vec<CaptureSample>,
+    precision: PrecisionTracker,
 }
 
 impl CaptureState {
+    fn new(id: ControllerId, target: CaptureTarget) -> Self {
+        Self {
+            id,
+            target,
+            started_us: None,
+            samples: Vec::with_capacity(4096),
+            precision: PrecisionTracker::new(),
+        }
+    }
+
     fn push(&mut self, st: &DeviceState) {
         let start = *self.started_us.get_or_insert(st.timestamp_us);
+        self.precision.record(st);
         if self.samples.len() >= MAX_CAPTURE_SAMPLES {
             return;
         }
@@ -434,6 +491,7 @@ impl CaptureState {
             target: self.target,
             samples: self.samples,
             duration_ms,
+            precision: self.precision.precision(),
         }
     }
 }
@@ -445,9 +503,7 @@ struct HealthState {
     last_us: u64,
     prev: Vec<bool>,
     events: Vec<ButtonEvent>,
-    /// False as soon as one state came from an event-based source (gilrs).
-    report_based: bool,
-    intervals: VecDeque<u64>,
+    precision: PrecisionTracker,
 }
 
 impl HealthState {
@@ -458,14 +514,13 @@ impl HealthState {
             last_us: 0,
             prev: Vec::new(),
             events: Vec::new(),
-            report_based: true,
-            intervals: VecDeque::with_capacity(HEALTH_INTERVALS),
+            precision: PrecisionTracker::new(),
         }
     }
 
     fn push(&mut self, st: &DeviceState) {
         let pressed: Vec<bool> = st.buttons.iter().map(|b| b.pressed).collect();
-        self.report_based &= st.report_based;
+        self.precision.record(st);
         let Some(start) = self.started_us else {
             // The first state is the baseline: buttons already held are not edges.
             self.started_us = Some(st.timestamp_us);
@@ -473,11 +528,6 @@ impl HealthState {
             self.prev = pressed;
             return;
         };
-        if self.intervals.len() == HEALTH_INTERVALS {
-            self.intervals.pop_front();
-        }
-        self.intervals
-            .push_back(st.timestamp_us.saturating_sub(self.last_us));
         self.last_us = st.timestamp_us;
         if self.prev.len() < pressed.len() {
             self.prev.resize(pressed.len(), false);
@@ -499,24 +549,10 @@ impl HealthState {
             .map_or(0, |s| self.last_us.saturating_sub(s))
     }
 
-    fn precision(&self) -> Precision {
-        if !self.report_based {
-            return Precision::Event;
-        }
-        let mut v: Vec<u64> = self.intervals.iter().copied().filter(|&d| d > 0).collect();
-        v.sort_unstable();
-        let interval_us = v
-            .get(v.len() / 2)
-            .copied()
-            .unwrap_or(0)
-            .min(u32::MAX as u64) as u32;
-        Precision::Report { interval_us }
-    }
-
     fn progress(&self) -> HealthProgress {
         HealthProgress {
             controller: self.id.clone(),
-            precision: self.precision(),
+            precision: self.precision.precision(),
             elapsed_ms: self.elapsed_us() as f32 / 1000.0,
             buttons: live_status(&self.events, self.elapsed_us()),
         }
@@ -525,7 +561,7 @@ impl HealthState {
     fn finish(self) -> HealthRecording {
         HealthRecording {
             controller: self.id.clone(),
-            precision: self.precision(),
+            precision: self.precision.precision(),
             duration_us: self.elapsed_us(),
             events: self.events,
         }
@@ -604,12 +640,7 @@ fn run(
                     trackers.remove(&id);
                 }
                 Command::CaptureStart(id, target) => {
-                    capture = Some(CaptureState {
-                        id,
-                        target,
-                        started_us: None,
-                        samples: Vec::with_capacity(4096),
-                    });
+                    capture = Some(CaptureState::new(id, target));
                 }
                 Command::CaptureStop(reply) => {
                     let _ = reply.send(capture.take().map(CaptureState::finish));

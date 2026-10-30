@@ -1,0 +1,164 @@
+{
+  "left": {
+    "after": {
+      "edge": {
+        "changesPerSec": 227.7822265625,
+        "durationMs": 4996.0,
+        "jitterP2p": 0.09280659258365631,
+        "jitterRms": 0.019709987565875053,
+        "meanRadius": 1.0705593824386597,
+        "radiusP2p": 0.15340900421142578,
+        "samples": 1250
+      },
+      "grade": "unstable",
+      "notes": [],
+      "reasons": [
+        { "code": "restSpikes", "grade": "warning", "value": 4.0 },
+        { "code": "sweepReversals", "grade": "unstable", "value": 7.0 },
+        { "code": "sweepJumps", "grade": "warning", "value": 2.0 },
+        { "code": "edgeJitter", "grade": "unstable", "value": 0.09280659258365631 }
+      ],
+      "rest": {
+        "durationMs": 9996.0,
+        "samples": 2496,
+        "spikes": 4,
+        "x": { "changesPerSec": 0.0, "flickerPerSec": 0.0, "p2p": 0.0, "std": 0.0 },
+        "y": { "changesPerSec": 0.0, "flickerPerSec": 0.0, "p2p": 0.0, "std": 0.0 }
+      },
+      "sweep": {
+        "durationMs": 4996.0,
+        "jumps": 2,
+        "largestReversal": 0.24790042638778687,
+        "largestStep": 0.2895165979862213,
+        "outboundMs": 1240.0,
+        "peakRadius": 1.000078797340393,
+        "reversals": 7,
+        "samples": 1250
+      }
+    },
+    "before": {
+      "edge": {
+        "changesPerSec": 227.58206176757812,
+        "durationMs": 4996.0,
+        "jitterP2p": 0.07795746624469757,
+        "jitterRms": 0.016574399545788765,
+        "meanRadius": 0.999272882938385,
+        "radiusP2p": 0.13262635469436646,
+        "samples": 1250
+      },
+      "grade": "unstable",
+      "notes": [],
+      "reasons": [
+        { "code": "restNoise", "grade": "warning", "value": 0.0313725471496582 },
+        { "code": "restFlicker", "grade": "warning", "value": 22.60904312133789 },
+        { "code": "restSpikes", "grade": "warning", "value": 4.0 },
+        { "code": "sweepReversals", "grade": "unstable", "value": 6.0 },
+        { "code": "sweepJumps", "grade": "warning", "value": 2.0 },
+        { "code": "edgeJitter", "grade": "unstable", "value": 0.07795746624469757 }
+      ],
+      "rest": {
+        "durationMs": 9996.0,
+        "samples": 2496,
+        "spikes": 4,
+        "x": {
+          "changesPerSec": 141.15646362304688,
+          "flickerPerSec": 22.20888328552246,
+          "p2p": 0.0313725471496582,
+          "std": 0.005098721943795681
+        },
+        "y": {
+          "changesPerSec": 141.956787109375,
+          "flickerPerSec": 22.60904312133789,
+          "p2p": 0.0313725471496582,
+          "std": 0.005133619997650385
+        }
+      },
+      "sweep": {
+        "durationMs": 4996.0,
+        "jumps": 2,
+        "largestReversal": 0.039215266704559326,
+        "largestStep": 0.2792862057685852,
+        "outboundMs": 1164.0,
+        "peakRadius": 0.9764784574508667,
+        "reversals": 6,
+        "samples": 1250
+      }
+    },
+    "precision": { "intervalUs": 4000, "kind": "report" }
+  },
+  "right": {
+    "after": {
+      "edge": {
+        "changesPerSec": 96.87750244140625,
+        "durationMs": 4996.0,
+        "jitterP2p": 0.013952970504760742,
+        "jitterRms": 0.003224496031180024,
+        "meanRadius": 1.1247787475585938,
+        "radiusP2p": 0.027797937393188477,
+        "samples": 1250
+      },
+      "grade": "stable",
+      "notes": [],
+      "reasons": [],
+      "rest": {
+        "durationMs": 9996.0,
+        "samples": 2500,
+        "spikes": 0,
+        "x": { "changesPerSec": 0.0, "flickerPerSec": 0.0, "p2p": 0.0, "std": 0.0 },
+        "y": { "changesPerSec": 0.0, "flickerPerSec": 0.0, "p2p": 0.0, "std": 0.0 }
+      },
+      "sweep": {
+        "durationMs": 4996.0,
+        "jumps": 0,
+        "largestReversal": 0.0,
+        "largestStep": 0.020273953676223755,
+        "outboundMs": 1012.0,
+        "peakRadius": 1.0000088214874268,
+        "reversals": 0,
+        "samples": 1250
+      }
+    },
+    "before": {
+      "edge": {
+        "changesPerSec": 96.87750244140625,
+        "durationMs": 4996.0,
+        "jitterP2p": 0.011720657348632812,
+        "jitterRms": 0.0027085912879556417,
+        "meanRadius": 1.044814109802246,
+        "radiusP2p": 0.023350238800048828,
+        "samples": 1250
+      },
+      "grade": "stable",
+      "notes": [],
+      "reasons": [],
+      "rest": {
+        "durationMs": 9996.0,
+        "samples": 2500,
+        "spikes": 0,
+        "x": {
+          "changesPerSec": 11.404561996459961,
+          "flickerPerSec": 0.1000400185585022,
+          "p2p": 0.015686333179473877,
+          "std": 0.0011946188751608133
+        },
+        "y": {
+          "changesPerSec": 69.42777252197266,
+          "flickerPerSec": 0.0,
+          "p2p": 0.00784313678741455,
+          "std": 0.0029098032973706722
+        }
+      },
+      "sweep": {
+        "durationMs": 4996.0,
+        "jumps": 0,
+        "largestReversal": 0.0,
+        "largestStep": 0.017537813633680344,
+        "outboundMs": 1120.0,
+        "peakRadius": 1.0000076293945312,
+        "reversals": 0,
+        "samples": 1250
+      }
+    },
+    "precision": { "intervalUs": 4000, "kind": "report" }
+  }
+}

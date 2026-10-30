@@ -6,10 +6,11 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::sync::Mutex;
 
-pub const KINDS: [&str; 8] = [
+pub const KINDS: [&str; 9] = [
     "test",
     "buttons",
     "buttonHealth",
+    "stickStability",
     "calibration",
     "latency",
     "ghosting",

@@ -1,8 +1,12 @@
-//! Calibration wizard captures, analyses and profile management commands.
+//! Calibration wizard captures, analyses (stick report, triggers, stick
+//! stability) and profile management commands. Nothing here writes to the
+//! controller.
 
 use crate::calibrate;
 use crate::error::{CmdError, CmdResult};
 use crate::state::AppState;
+use gamepadlab_calibration::precision::Precision;
+use gamepadlab_calibration::stick_stability::{analyze_with, StabilityInput, StabilityReport};
 use gamepadlab_calibration::{
     analyze_trigger, build_report, CalibrationProfile, Sample, StickCalibration, StickReport,
     StickSide, TriggerAnalysis,
@@ -21,13 +25,17 @@ impl From<ProfileError> for CmdError {
     }
 }
 
-const KINDS: [&str; 5] = [
+const KINDS: [&str; 8] = [
     "rest",
     "rotation",
     "directions",
     "triggerRest",
     "triggerFull",
+    "stabilityRest",
+    "stabilitySweep",
+    "stabilityEdge",
 ];
+const STABILITY_KINDS: [&str; 3] = ["stabilityRest", "stabilitySweep", "stabilityEdge"];
 
 fn side(target: &str) -> CmdResult<&'static str> {
     match target {
@@ -53,6 +61,7 @@ pub struct CaptureResult {
     target: String,
     samples: Vec<Sample>,
     duration_ms: f32,
+    precision: Precision,
 }
 
 #[tauri::command]
@@ -91,17 +100,24 @@ pub fn capture_stop(state: St) -> CmdResult<CaptureResult> {
         .lock()
         .unwrap()
         .insert(key.clone(), cap.samples.clone());
+    state
+        .capture_precision
+        .lock()
+        .unwrap()
+        .insert(key.clone(), cap.precision);
     Ok(CaptureResult {
         kind: key.0,
         target: key.1,
         samples: cap.samples,
         duration_ms: cap.duration_ms,
+        precision: cap.precision,
     })
 }
 
 #[tauri::command]
 pub fn capture_clear(state: St) {
     state.captures.lock().unwrap().clear();
+    state.capture_precision.lock().unwrap().clear();
     *state.pending_capture.lock().unwrap() = None;
     let _ = state.input.capture_stop();
 }
@@ -151,6 +167,43 @@ pub fn analyze_trigger_cmd(state: St, side_name: String) -> CmdResult<TriggerAna
         &stored(&state, "triggerFull", s),
     )
     .ok_or_else(|| CmdError::invalid("capture the released and pressed trigger first"))
+}
+
+/// Stick stability from the stability captures of one stick (rest, slow
+/// sweep, edge; any may be missing). With `calibration`, the same readings
+/// are also graded through it. The precision is the coarsest of the captures.
+#[tauri::command]
+pub fn analyze_stability(
+    state: St,
+    stick: String,
+    calibration: Option<StickCalibration>,
+) -> CmdResult<StabilityReport> {
+    let s = side(&stick)?;
+    let [rest, sweep, edge] = STABILITY_KINDS.map(|k| stored(&state, k, s));
+    if rest.is_empty() && sweep.is_empty() && edge.is_empty() {
+        return Err(CmdError::invalid(
+            "no stability captures for this stick yet",
+        ));
+    }
+    let precision = {
+        let p = state.capture_precision.lock().unwrap();
+        STABILITY_KINDS
+            .iter()
+            .filter_map(|k| p.get(&(k.to_string(), s.to_string())).copied())
+            .reduce(Precision::coarsest)
+            .unwrap_or(Precision::Event)
+    };
+    let report = analyze_with(
+        &StabilityInput { rest, sweep, edge },
+        precision,
+        calibration.as_ref(),
+    );
+    log::info!(
+        "stick stability ({s}): {:?}, precision {:?}",
+        report.before.grade,
+        report.precision
+    );
+    Ok(report)
 }
 
 #[tauri::command]

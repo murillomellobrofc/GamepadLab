@@ -35,11 +35,16 @@ pub const REST_P2P_BAD: f32 = 0.05;
 pub const REST_STD_WARN: f32 = 0.006;
 /// See [`REST_STD_WARN`].
 pub const REST_STD_BAD: f32 = 0.015;
-/// Released, value changes per second on one axis. A resting stick holds its
-/// reading; constant toggling (common on new Hall effect and TMR modules) is
-/// visible in testers. Tiny toggling is harmless behind a deadzone, so this
+/// Released: a change counts as flicker when it moves more than one step of
+/// an 8-bit axis (0.0078). Toggling between two neighbouring codes is normal
+/// for any stick whose rest point falls between them, so it is only reported
+/// (`changes_per_sec`), not graded.
+pub const FLICKER_MIN: f32 = 0.01;
+/// Released, flicker per second on one axis. A resting stick holds its
+/// reading; constant jumping (common on new Hall effect and TMR modules) is
+/// visible in testers. Small flicker is harmless behind a deadzone, so this
 /// alone never makes the grade worse than "attention".
-pub const REST_CHANGES_WARN: f32 = 20.0;
+pub const REST_FLICKER_WARN: f32 = 20.0;
 
 /// Slow sweep: a fast back-and-forth counts when the radius falls back this
 /// much below the furthest point reached (above two-step flicker)…
@@ -87,7 +92,10 @@ pub struct StabilityInput {
 pub struct AxisNoise {
     pub std: f32,
     pub p2p: f32,
+    /// Every change of the value, per second.
     pub changes_per_sec: f32,
+    /// Changes larger than [`FLICKER_MIN`], per second.
+    pub flicker_per_sec: f32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -141,7 +149,7 @@ pub enum StabilityGrade {
 pub enum StabilityReasonCode {
     /// Released: the value spreads (peak to peak or standard deviation).
     RestNoise,
-    /// Released: the value keeps toggling.
+    /// Released: the value keeps jumping by more than one step.
     RestFlicker,
     /// Released: one-sample spikes.
     RestSpikes,
@@ -216,14 +224,12 @@ fn p2p(v: &[f32]) -> f32 {
     }
 }
 
-fn changes_per_sec(v: &[f32], duration_ms: f32) -> f32 {
+/// Changes larger than `min`, per second.
+fn changes_per_sec(v: &[f32], duration_ms: f32, min: f32) -> f32 {
     if duration_ms <= 0.0 {
         return 0.0;
     }
-    let n = v
-        .windows(2)
-        .filter(|w| (w[1] - w[0]).abs() > CHANGE_EPS)
-        .count();
+    let n = v.windows(2).filter(|w| (w[1] - w[0]).abs() > min).count();
     n as f32 * 1000.0 / duration_ms
 }
 
@@ -258,7 +264,8 @@ pub fn analyze_rest(samples: &[Sample]) -> Option<RestStability> {
     let axis = |v: Vec<f32>| AxisNoise {
         std: std_dev(&v),
         p2p: p2p(&v),
-        changes_per_sec: changes_per_sec(&v, duration_ms),
+        changes_per_sec: changes_per_sec(&v, duration_ms, CHANGE_EPS),
+        flicker_per_sec: changes_per_sec(&v, duration_ms, FLICKER_MIN),
     };
     Some(RestStability {
         samples: s.len(),
@@ -357,7 +364,7 @@ pub fn analyze_edge(samples: &[Sample]) -> Option<EdgeStability> {
         radius_p2p: p2p(&r),
         jitter_p2p: percentile(&residual, 0.99) - percentile(&residual, 0.01),
         jitter_rms: rms,
-        changes_per_sec: changes_per_sec(&r, duration_ms),
+        changes_per_sec: changes_per_sec(&r, duration_ms, CHANGE_EPS),
     })
 }
 
@@ -382,8 +389,8 @@ pub fn analyze(input: &StabilityInput) -> StabilityMetrics {
             let noise =
                 level(p, REST_P2P_WARN, REST_P2P_BAD).max(level(sd, REST_STD_WARN, REST_STD_BAD));
             push(StabilityReasonCode::RestNoise, noise, p);
-            let ch = r.x.changes_per_sec.max(r.y.changes_per_sec);
-            let flicker = (ch >= REST_CHANGES_WARN).then_some(StabilityGrade::Warning);
+            let ch = r.x.flicker_per_sec.max(r.y.flicker_per_sec);
+            let flicker = (ch >= REST_FLICKER_WARN).then_some(StabilityGrade::Warning);
             push(StabilityReasonCode::RestFlicker, flicker, ch);
             let spikes = (r.spikes > 0).then_some(StabilityGrade::Warning);
             push(StabilityReasonCode::RestSpikes, spikes, r.spikes as f32);
