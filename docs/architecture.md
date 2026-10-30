@@ -9,7 +9,7 @@
  hidapi: DS4, DualSense, ──────┼──► backends ──► Registry (dedupe) ──► Tracker (mín/máx, toques)
    Switch Pro (opt-in)         │        │                                   │
  DemoBackend (simulado) ───────┘        │                                   ├──► PollMeter (Hz, jitter, P99)
-                                        │                                   ├──► Capture (assistente, taxa cheia)
+                                        │                                   ├──► Capture (assistente e estabilidade, taxa cheia)
                                         │                                   ├──► Health (saúde dos botões, bordas a taxa cheia)
                                         └──► OutputCommand (vibração, LED, gatilhos) ◄── HapticsEngine (100 Hz)
                                                                             │
@@ -79,6 +79,46 @@ Os comandos `button_health_start/progress/stop/cancel` (`src-tauri/src/cmd_healt
 a contagem ao vivo para a tela e rodam a análise no fim. Os fixtures em `fixtures/button_health/` cobrem cada
 sintoma e um DualSense com o R1 ruim; o R1 do controle demo falha do mesmo jeito.
 
+## Estabilidade dos analógicos
+
+Mede o quanto o **valor** do eixo treme, para pegar módulo novo com defeito (Hall effect e TMR de reposição). Não é
+o jitter de polling do `PollMeter`, que mede o tempo entre relatórios. Só leitura: nada é enviado ao controle e a
+calibração gravada no controle não é tocada.
+
+Cada analógico passa por três capturas, feitas pelo mesmo mecanismo do assistente (`capture_start/stop`, tipos
+`stabilityRest`, `stabilitySweep` e `stabilityEdge`), a taxa cheia. Toda captura agora anota a sua precisão
+(`Precision`, em `crates/calibration/src/precision.rs`, a mesma da saúde dos botões): por relatório, com o intervalo
+mediano (HID e demo), ou por evento (gilrs). O comando `analyze_stability` junta as três, usa a precisão mais
+grosseira delas e roda `crates/calibration/src/stick_stability.rs`, que é pura (entrada: amostras `{t, x, y}`; saída:
+métricas, nota, motivos e notas). Com uma calibração, as mesmas leituras passam por `StickCalibration::apply` e são
+avaliadas de novo ("com a calibração"). Passo pulado ou recomeçado usa `capture_discard`, que não guarda a captura.
+
+- **Repouso** (10 s): por eixo, desvio padrão, pico a pico e mudanças por segundo. Picos de uma amostra
+  (`detect_spikes`) são contados à parte e não entram no ruído.
+- **Movimento lento**: do centro até a borda e de volta. Um **vai-e-volta** é o raio recuar pelo menos
+  `REVERSAL_MIN` contra o sentido do movimento e voltar em até `REVERSAL_WINDOW_US`; uma mão se corrigindo é bem
+  mais lenta. Um **salto** é um relatório que anda mais que `SWEEP_JUMP`. Só vale se chegou a `SWEEP_EDGE_MIN` e se
+  a ida levou pelo menos `SWEEP_MIN_OUTBOUND_US`; se não, vira uma nota (não muda a nota final).
+- **Na borda** (5 s): o raio menos uma mediana móvel de 5 amostras (o que sobra tirando o movimento lento da mão),
+  do 1º ao 99º percentil. O fim do empurrão é cortado (`EDGE_SETTLE`).
+
+**Limites.** São pontos de partida escolhidos pelo GamepadLab, não números de norma; ajuste com analógicos reais. A
+base é o que o app consegue ver: um passo de um eixo de 8 bits (DualSense, DS4) vale 1/127,5 ≈ 0,8 % do curso.
+
+| Medida | Atenção | Instável | Por quê |
+|---|---|---|---|
+| Repouso, pico a pico | 2 % | 5 % | 2 % ≈ 2,5 passos de 8 bits, acima da oscilação de 1 ou 2 passos de qualquer analógico; 5 % já é do tamanho de uma zona morta pequena de jogo |
+| Repouso, desvio padrão | 0,6 % | 1,5 % | cerca de 1/3 dos limites de pico a pico, para ruído mais ou menos normal |
+| Repouso, saltos de mais de um passo (`FLICKER_MIN`) por segundo | 20 | — | oscilar entre dois códigos vizinhos é normal e só é mostrado; sozinho, nunca passa de "atenção" |
+| Movimento lento, vai-e-volta (≥ 2 % em ≤ 40 ms) | 2 | 6 | um é acaso; vários num movimento só são o sinal indo e voltando |
+| Movimento lento, saltos (> 6 % num relatório) | 1 | 3 | um movimento lento anda bem menos de 1 % por relatório |
+| Na borda, variação | 2 % | 5 % | mesmo raciocínio do repouso; quantização sozinha fica abaixo de ~1,5 passo |
+
+A nota do analógico é a pior entre os motivos. Na tela, os passos esperam a pessoa (o tempo do repouso só começa com
+o analógico parado, o da borda só com ele na borda), e um movimento rápido demais ou que não chegou na borda é pedido
+de novo. A comparação com a medição anterior só aparece se ela foi salva pelo mesmo backend do controle; senão a tela
+diz qual foi e deixa a coluna de fora.
+
 ## Desenhos dos controles
 
 Os desenhos são arte, não código: ficam em `apps/ui/public/controllers/<família>/` com licença própria
@@ -121,6 +161,7 @@ Gravação atômica (arquivo temporário + rename); arquivo corrompido vira back
 |---|---|
 | Matemática | dados sintéticos: círculo perfeito, achatado, drift conhecido, ruído, spikes, setor amassado, gate quadrado, limites |
 | Saúde dos botões | fixtures JSON em `fixtures/button_health/` (saudável, chatter, falha de registro, preso, quique, R1 ruim) |
+| Estabilidade dos analógicos | fixtures JSON em `fixtures/stick_stability/` (estável, ruído em repouso, vai-e-volta, saltos, tremida só na borda), sintéticos com passos de 8 bits a 125 Hz; o demo (esquerdo instável, direito estável) passa pelo serviço e pelo IPC |
 | Drivers HID | relatórios montados byte a byte (USB e Bluetooth), CRC, calibração do IMU |
 | Serviço | `ScriptedBackend` gera eventos falsos: hotplug, dedupe, Hz, capturas, roteamento de saída, demo |
 | IPC | `src-tauri/tests/ipc.rs` chama os comandos reais pelo runtime de mock do Tauri com os mesmos argumentos da UI |

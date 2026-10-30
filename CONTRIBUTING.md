@@ -17,19 +17,22 @@ Sem controle por perto? Use o **modo demo** (botão na barra lateral).
 | Pasta | O que tem |
 |---|---|
 | `crates/input` | modelo de dados, trait `GamepadBackend`, backends (gilrs, HID, demo, scripted), registro com dedupe, serviço de entrada, medição de polling |
-| `crates/calibration` | toda a matemática de calibração e a análise de saúde dos botões, sem I/O |
+| `crates/calibration` | toda a matemática de calibração e as análises de saúde dos botões e de estabilidade dos analógicos, sem I/O |
 | `crates/profiles` | perfis em JSON, validação, migração |
 | `crates/haptics` | padrões de vibração e efeitos de gatilho |
 | `src-tauri` | comandos, eventos, histórico, overlay, logs |
 | `apps/ui` | interface React |
-| `fixtures` | valores de referência compartilhados entre Rust e TypeScript, e os casos de saúde dos botões |
+| `fixtures` | valores de referência compartilhados entre Rust e TypeScript, e os casos de saúde dos botões e de estabilidade dos analógicos |
 
 ## Regras
 
 - `npm run lint` e `npm run format:check` precisam passar (clippy com `-D warnings`, eslint, prettier, rustfmt).
 - Toda mudança na matemática de calibração vem com teste em `crates/calibration/tests/analysis.rs`; na saúde dos
-  botões, com um caso em `fixtures/button_health/` (o teste lê todos os arquivos da pasta).
-- Se mudar o pipeline de calibração, os padrões de vibração, a saúde dos botões ou o controle demo, regenere os
+  botões, com um caso em `fixtures/button_health/`; na estabilidade dos analógicos, com um caso em
+  `fixtures/stick_stability/` (os testes leem todos os arquivos da pasta). Limites novos entram como constantes com
+  nome e um comentário dizendo de onde vem o número.
+- Se mudar o pipeline de calibração, os padrões de vibração, a saúde dos botões, a estabilidade dos analógicos ou o
+  controle demo, regenere os
   fixtures e confira o diff:
   ```bash
   GAMEPADLAB_WRITE_GOLDEN=1 cargo test -p gamepadlab-calibration --test golden

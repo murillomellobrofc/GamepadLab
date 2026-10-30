@@ -34,6 +34,12 @@ latência real, giroscópio, touchpad, ghosting, perfis, histórico, relatórios
   sozinho enquanto segurado. Nota por botão (boa, atenção, ruim), motivos e dica (limpar, trocar a tampa,
   trocar o switch), com aviso de precisão quando o controle é lido pelo sistema em vez do HID. Também abre a
   partir do teste guiado, já com os botões que falharam ou foram pulados.
+- **Estabilidade dos analógicos**, para pegar tremida em analógico novo, principalmente módulo Hall effect ou TMR
+  de reposição: ruído parado por 10 s (desvio padrão, pico a pico, mudanças por segundo), vai-e-volta e saltos num
+  movimento lento até a borda, e variação segurando 5 s na borda. Nota por analógico (estável, atenção, instável)
+  com os motivos, gráfico do valor ao longo do tempo, as mesmas medidas passando pela calibração ativa e
+  comparação com a última medição salva do controle, só se foi feita pelo mesmo backend. É a tremida do valor do
+  eixo, não o jitter de polling da aba Latência.
 - Latência e polling: Hz real, jitter, mínimo/médio/máximo, P99, gráfico ao vivo, histograma e medição de 10 s.
 - Sensores: giroscópio, acelerômetro, orientação 3D e touchpad (DS4, DualSense; Switch Pro experimental).
 - Vários controles ao mesmo tempo, com abas e visão "todos ao vivo".
@@ -202,6 +208,10 @@ sistema com a calibração aplicada, para qualquer jogo usar. O que falta:
   Switch Pro foi testada só em simulação. Backups do Switch ficam em `<pasta de dados>/firmware-backups/`.
 - Polling: para Sony via HID, o Hz é o real (um relatório por amostra). Para controles lidos pelo sistema
   (gilrs), o Hz é medido por mudança de estado: mexa o analógico continuamente.
+- Estabilidade dos analógicos e saúde dos botões: pelo sistema (gilrs) o app só vê mudanças de estado na taxa de
+  polling do sistema, então tremidas e chatter rápidos podem não aparecer. A tela avisa, e a comparação com uma
+  medição anterior só é feita quando as duas vieram do mesmo backend. Os limites da nota são pontos de partida do
+  GamepadLab, não uma norma (veja [docs/architecture.md](docs/architecture.md#estabilidade-dos-analógicos)).
 - Switch Pro: o IMU é experimental e só liga a pedido; vibração HD do Switch não está implementada.
 - Gatilhos com vibração do Xbox (impulse triggers) não são acessíveis pelo backend atual.
 
@@ -232,7 +242,9 @@ raw data with min/max, guided button test, rumble patterns, DualSense adaptive t
 touchpad, real polling rate and jitter, ghosting, up to 8 controllers, a stream overlay, a 5-step calibration
 wizard with circularity/drift/spike analysis, live-preview deadzones and curves, versioned profiles, local
 SQLite history and PNG/PDF/JSON reports, and a button-health check (chatter, missed presses, sticking,
-release bounce) that tells you whether to clean the contact or replace the cap or the switch. Interface in
+release bounce) that tells you whether to clean the contact or replace the cap or the switch, and a
+stick-stability test for new Hall effect and TMR modules (noise at rest, back-and-forth in a slow sweep,
+shaking held at the edge, with a chart and a same-backend comparison). Interface in
 Portuguese, English and Spanish. Installers: `.dmg`,
 `.exe`/`.msi`, a portable Windows `.zip`, AppImage, `.deb`, `.rpm`, Flatpak and an Arch package. No telemetry. Build with
 `npm install && npm run tauri dev`.

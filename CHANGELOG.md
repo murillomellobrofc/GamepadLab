@@ -2,6 +2,22 @@
 
 ## Não lançado
 
+- **Estabilidade dos analógicos** (nova aba no teste): pega tremida em analógico novo, principalmente módulo Hall
+  effect ou TMR de reposição. Três passos curtos por analógico, sem pressa: solto por 10 s (desvio padrão, pico a
+  pico, mudanças por segundo), um movimento lento em linha reta até a borda e de volta (vai-e-volta e saltos) e 5 s
+  segurando na borda (variação). Nota estável, atenção ou instável com os motivos, gráfico do valor ao longo do
+  tempo e as medidas também pela calibração ativa. Não é o jitter de polling da aba Latência.
+- Avisa quando o controle é lido pelo sistema (gilrs), que só vê mudanças de estado na taxa de polling, e só
+  compara com a última medição salva se ela veio do mesmo backend.
+- Lógica pura em `crates/calibration/src/stick_stability.rs`, com os limites em constantes documentadas como pontos
+  de partida do GamepadLab (não norma) e fixtures em `fixtures/stick_stability/` (estável, ruído em repouso,
+  vai-e-volta, saltos e tremida só na borda).
+- As capturas agora anotam a precisão (HID com o intervalo entre relatórios, ou por evento); comandos
+  `analyze_stability` e `capture_discard`. Nada é enviado ao controle.
+- Resultado no histórico (tipo "Estabilidade dos analógicos") e nos relatórios PNG, PDF e JSON. O filtro do
+  histórico ganhou também "Saúde dos botões", que faltava.
+- O controle demo ganhou o movimento lento e a borda; o analógico esquerdo dele treme de propósito.
+
 ## 0.2.4
 
 - Novo ícone do GamepadLab (um analógico na mira), em versão escura e clara. Em Configurações → Aparência, a opção
