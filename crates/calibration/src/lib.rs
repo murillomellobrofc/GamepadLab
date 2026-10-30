@@ -11,6 +11,7 @@
 //! * [`report`]: quality score, suggested calibration, before/after
 //! * [`pipeline`]: applying a calibration (deadzones, curves, gates…)
 //! * [`button_health`]: chatter, missed presses, stuck buttons and release bounce
+//! * [`stick_stability`]: how much a stick's value shakes (rest, slow sweep, edge)
 
 pub mod button_health;
 pub mod circularity;
@@ -18,12 +19,14 @@ pub mod curve;
 pub mod directions;
 pub mod geometry;
 pub mod pipeline;
+pub mod precision;
 pub mod profile;
 pub mod report;
 pub mod rest;
 pub mod sample;
 pub mod spikes;
 pub mod stats;
+pub mod stick_stability;
 pub mod trigger;
 
 pub use circularity::{analyze_rotation, CircularityAnalysis, Sector, SectorStatus};
