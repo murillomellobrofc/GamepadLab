@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.2.5
+
 - **Estabilidade dos analógicos** (nova aba no teste): pega tremida em analógico novo, principalmente módulo Hall
   effect ou TMR de reposição. Três passos curtos por analógico, sem pressa: solto por 10 s (desvio padrão, pico a
   pico, mudanças por segundo), um movimento lento em linha reta até a borda e de volta (vai-e-volta e saltos) e 5 s

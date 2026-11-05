@@ -38,6 +38,11 @@
     <control>gamepad</control>
   </supports>
   <releases>
+    <release version="0.2.5" date="2026-11-05">
+      <description>
+        <p>Stick stability test: noise at rest, back-and-forth in a slow sweep and shaking held at the edge.</p>
+      </description>
+    </release>
     <release version="0.2.4" date="2026-10-30">
       <description>
         <p>New app icon in dark and light, with a setting to pick it.</p>
