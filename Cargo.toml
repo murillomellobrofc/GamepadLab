@@ -19,6 +19,15 @@ gamepadlab-calibration = { path = "crates/calibration" }
 gamepadlab-profiles = { path = "crates/profiles" }
 gamepadlab-haptics = { path = "crates/haptics" }
 
+# Debug builds without full debug info (target/ grew to ~15 GB): our crates keep
+# line tables, so panics and backtraces still name files and lines;
+# dependencies carry none.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 codegen-units = 1
 lto = true
