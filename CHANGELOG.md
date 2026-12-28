@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- O controle demo saiu dos instaladores: o app lançado não mostra mais o botão na barra lateral nem o convite na
+  tela sem controle. Continua no `tauri dev`, no navegador e nos testes.
+
 ## 0.2.5
 
 - **Estabilidade dos analógicos** (nova aba no teste): pega tremida em analógico novo, principalmente módulo Hall

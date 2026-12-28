@@ -80,8 +80,8 @@ latência real, giroscópio, touchpad, ghosting, perfis, histórico, relatórios
   para toda vibração, nenhum passo depende de áudio ou de tempo apertado, e dá para **navegar pelo app com o
   próprio controle** (PS/Xbox/Home ou Select+Start liga e desliga).
 - Histórico local em SQLite e relatórios em PNG, PDF e JSON.
-- Modo demo: um DualSense simulado (com drift, setor fraco, spikes e um gatilho que não chega a 100 %) mostra
-  todas as telas funcionando sem controle físico.
+- Modo demo (só no desenvolvimento): um DualSense simulado (com drift, setor fraco, spikes e um gatilho que não chega
+  a 100 %) mostra todas as telas funcionando sem controle físico. Fica de fora dos instaladores.
 - Logs estruturados (JSON) com nível ajustável e botão **Copiar diagnóstico**.
 
 ## Instalar

@@ -9,6 +9,14 @@ export function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
+/**
+ * The demo controller is a development and test aid. It shows up in `tauri dev`
+ * and in the browser (mock transport, e2e), and stays out of release builds.
+ */
+export function demoAvailable(): boolean {
+  return import.meta.env.DEV || !isTauri();
+}
+
 let current: Transport | null = null;
 let pending: Promise<Transport> | null = null;
 

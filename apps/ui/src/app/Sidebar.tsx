@@ -1,5 +1,6 @@
 import { api, errorMessage } from '@/api/client';
 import type { ControllerInfo, FrameEntry } from '@/api/types';
+import { demoAvailable } from '@/api/transport';
 import { useT } from '@/i18n';
 import { MAX_CONTROLLERS, useApp } from '@/state/app';
 import { useLive } from '@/state/live';
@@ -109,18 +110,20 @@ export function Sidebar() {
         ))}
       </ul>
       <div className={css.sideFoot}>
-        <button
-          type="button"
-          className={`${ui.btn} ${demoActive ? '' : ui.primary}`}
-          onClick={toggleDemo}
-          data-testid="demo-toggle"
-          title={demoActive ? t('app.sidebar.demoStop') : t('app.sidebar.demoStart')}
-        >
-          <Icon name={demoActive ? 'stop' : 'play'} size={16} />
-          <span className={css.hideNarrow}>
-            {demoActive ? t('app.sidebar.demoStop') : t('app.sidebar.demoStart')}
-          </span>
-        </button>
+        {demoAvailable() && (
+          <button
+            type="button"
+            className={`${ui.btn} ${demoActive ? '' : ui.primary}`}
+            onClick={toggleDemo}
+            data-testid="demo-toggle"
+            title={demoActive ? t('app.sidebar.demoStop') : t('app.sidebar.demoStart')}
+          >
+            <Icon name={demoActive ? 'stop' : 'play'} size={16} />
+            <span className={css.hideNarrow}>
+              {demoActive ? t('app.sidebar.demoStop') : t('app.sidebar.demoStart')}
+            </span>
+          </button>
+        )}
         <div className={css.sideFootRow}>
           <button
             type="button"

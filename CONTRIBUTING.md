@@ -10,7 +10,7 @@ npm run tauri dev        # app completo
 npm run dev              # só a interface, no navegador, com dados simulados
 ```
 
-Sem controle por perto? Use o **modo demo** (botão na barra lateral).
+Sem controle por perto? Use o **modo demo** (botão na barra lateral, no `npm run tauri dev` e no navegador; os instaladores não têm o botão).
 
 ## Organização
 

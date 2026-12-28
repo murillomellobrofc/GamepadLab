@@ -1,4 +1,5 @@
 import { api } from '@/api/client';
+import { demoAvailable } from '@/api/transport';
 import { useT, type TKey } from '@/i18n';
 import { detectOs, OS_LABEL } from '@/lib/platform';
 import { useApp } from '@/state/app';
@@ -31,17 +32,21 @@ export function EmptyState() {
       </div>
       <h1 className={css.title}>{t('app.empty.title')}</h1>
       <p className={css.body}>{t('app.empty.body')}</p>
-      <div className={css.actions}>
-        <button
-          type="button"
-          className={`${ui.btn} ${ui.primary}`}
-          onClick={() => void api.setDemo(true)}
-          data-testid="empty-demo"
-        >
-          <Icon name="play" size={16} /> {t('app.empty.demoCta')}
-        </button>
-      </div>
-      <p className={css.hint}>{t('app.empty.demoHint')}</p>
+      {demoAvailable() && (
+        <>
+          <div className={css.actions}>
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.primary}`}
+              onClick={() => void api.setDemo(true)}
+              data-testid="empty-demo"
+            >
+              <Icon name="play" size={16} /> {t('app.empty.demoCta')}
+            </button>
+          </div>
+          <p className={css.hint}>{t('app.empty.demoHint')}</p>
+        </>
+      )}
       <section className={`${ui.panel} ${css.tips}`} aria-labelledby="os-tips">
         <div className={ui.panelHead}>
           <h2 id="os-tips" className={ui.panelTitle}>
