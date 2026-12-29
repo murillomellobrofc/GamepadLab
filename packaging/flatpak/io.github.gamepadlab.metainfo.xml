@@ -38,6 +38,11 @@
     <control>gamepad</control>
   </supports>
   <releases>
+    <release version="0.2.6" date="2026-12-28">
+      <description>
+        <p>The demo controller is no longer offered in the installed app.</p>
+      </description>
+    </release>
     <release version="0.2.5" date="2026-11-05">
       <description>
         <p>Stick stability test: noise at rest, back-and-forth in a slow sweep and shaking held at the edge.</p>

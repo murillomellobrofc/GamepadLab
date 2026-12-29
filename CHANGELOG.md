@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.2.6
+
 - O controle demo saiu dos instaladores: o app lançado não mostra mais o botão na barra lateral nem o convite na
   tela sem controle. Continua no `tauri dev`, no navegador e nos testes.
 
